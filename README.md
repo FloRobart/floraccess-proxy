@@ -116,9 +116,11 @@ L'enregistrement DNS de `floraccess-server.florobart.fr` doit donc pointer vers 
 
 # Limite de requêtes
 
-Chaque adresse IP a droit à **30 requêtes par seconde en continu, avec des pics jusqu'à 150**. Au-delà, Traefik répond `429`. Le compteur est séparé pour chaque route. En IPv6, toutes les adresses d'un même `/64` comptent pour une seule.
+Chaque adresse IP a droit à **100 requêtes par seconde en continu, avec des pics jusqu'à 300**. Au-delà, Traefik répond `429`. Le compteur est séparé pour chaque route. En IPv6, toutes les adresses d'un même `/64` comptent pour une seule.
 
 ⚠️ L'API d'une application qui utilise FlorAccess (comme `econoris-api`) vérifie le JWT de chacune de ses requêtes auprès de FlorAccess, toujours depuis l'adresse de son serveur : tous ses utilisateurs partagent cette adresse. La limite de l'API FlorAccess elle-même (`REQUEST_LIMIT_PER_SECOND`, 10 requêtes par seconde en moyenne par défaut) est plus stricte que celle-ci : c'est elle qu'il faut augmenter en premier si ces applications grandissent.
+
+Cette limite est dimensionnée pour tout le serveur : Flower-garden l'applique aux routes de tous les écosystèmes, et le plus exigeant est Le Mans Rollers Live, dont les spectateurs partagent la même adresse le jour de la course.
 
 Le réglage est dans `dynamic/rate-limit.yml`, où le calcul est expliqué. Une modification part au prochain `deploy.sh` du wrapper, une fois sur `main`.
 

@@ -1,9 +1,12 @@
 # Applied to every route by the "websecure" entrypoint. Answers 429 above the limit.
 #
 # The limit is per IP address, so the total number of users does not divide it. What sizes it
-# is the largest group of users sharing one address (mobile operator, company, school):
-#   - sustained: about 20 active users behind one address, at about 1 request per second each;
-#   - burst: about 3 first visits at the same time, at about 50 requests each.
+# is the largest group of users sharing one address (mobile operator, company, school).
+#
+# flower-garden applies this file to every application of the server, so the most demanding one
+# sizes it: Le Mans Rollers Live, on race day, when the spectators share the Wi-Fi of the event:
+#   - sustained: about 500 spectators behind one address, at about 0.2 request per second each;
+#   - burst: about 60 openings of the application at the same time, at about 5 requests each.
 #
 # The API of each application that uses FlorAccess checks the JWT of each of its requests here,
 # always from the address of its own server: all its users share that address. The limiter of
@@ -13,9 +16,9 @@ http:
   middlewares:
     rate-limit:
       rateLimit:
-        average: 30
+        average: 100
         period: 1s
-        burst: 150
+        burst: 300
         sourceCriterion:
           ipStrategy:
             # A single IPv6 customer usually owns a whole /64: counting each address separately
